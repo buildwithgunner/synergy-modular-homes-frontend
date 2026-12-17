@@ -34,6 +34,7 @@ import Profile from "./pages/user/Profile";
 import BrowseHomes from "./pages/user/BrowseHomes";
 import UserHomeDetail from "./pages/user/UserHomeDetail";
 import NewInquiry from "./pages/user/NewInquiry";
+import AdminUploads from "./pages/admin/AdminUploads";
 
 // Admin Dashboard
 import AdminDashboard from "./pages/admin/Dashboard";
@@ -45,6 +46,7 @@ import AdminPreApprovals from "./pages/admin/AdminPreApprovals";
 import AppointmentDetails from "./pages/admin/AppointmentDetails";
 import AdminUsers from "./pages/admin/Users";
 import AdminSettings from "./pages/admin/Settings";
+
 
 function App() {
   return (
@@ -108,6 +110,7 @@ function App() {
         <Route path="appointments" element={<AdminAppointments />} />
         <Route path="appointments/:id" element={<AppointmentDetails />} />
         <Route path="pre-approvals" element={<AdminPreApprovals />} />
+        <Route path="uploads" element={<AdminUploads />} />
         <Route path="users" element={<AdminUsers />} />
         <Route path="settings" element={<AdminSettings />} />
         <Route index element={<Navigate to="dashboard" replace />} />
