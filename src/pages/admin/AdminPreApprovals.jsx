@@ -48,6 +48,26 @@ export default function AdminPreApprovals() {
     return String(data)
   }
 
+  const getFileUrl = (path) => {
+    if (!path) return '#'
+    if (path.startsWith('http://') || path.startsWith('https://')) return path
+    const baseOrigin = API_BASE.replace(/\/api\/?$/, '')
+    return `${baseOrigin}${path.startsWith('/') ? '' : '/'}${path}`
+  }
+
+  const parseDocuments = (docs) => {
+    if (!docs) return []
+    if (Array.isArray(docs)) return docs
+    try {
+      const parsed = JSON.parse(docs)
+      return Array.isArray(parsed) ? parsed : []
+    } catch {
+      return []
+    }
+  }
+
+  const uploadedDocs = selectedApp ? parseDocuments(selectedApp.proof_documents) : []
+
   return (
     <div className="p-6 max-w-7xl mx-auto">
       <div className="flex justify-between items-center mb-6">
@@ -181,6 +201,26 @@ export default function AdminPreApprovals() {
                 <div className="col-span-2 sm:col-span-3">
                   <span className="block text-xs text-slate-400">Proof of Income Provided:</span>
                   {formatProofOfIncome(selectedApp.proof_of_income)}
+                </div>
+                <div className="col-span-2 sm:col-span-3">
+                  <span className="block text-xs text-slate-400 mb-1">Uploaded Documents:</span>
+                  {uploadedDocs.length > 0 ? (
+                    <div className="flex flex-wrap gap-2">
+                      {uploadedDocs.map((docPath, idx) => (
+                        <a
+                          key={idx}
+                          href={getFileUrl(docPath)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded-lg text-xs font-medium transition"
+                        >
+                          View Document {idx + 1}
+                        </a>
+                      ))}
+                    </div>
+                  ) : (
+                    <span className="text-slate-500 text-xs">No files uploaded</span>
+                  )}
                 </div>
                 <div><span className="block text-xs text-slate-400">Income (Before Tax):</span> ${selectedApp.income_before_tax || '0'}</div>
                 <div><span className="block text-xs text-slate-400">Pay Frequency:</span> <span className="capitalize">{selectedApp.pay_frequency || 'N/A'}</span></div>

@@ -40,6 +40,7 @@ export default function PreApproved() {
 
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
+  const [files, setFiles] = useState([])
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target
@@ -58,19 +59,33 @@ export default function PreApproved() {
     }
   }
 
+  const handleFileChange = (e) => {
+    setFiles(Array.from(e.target.files || []))
+  }
+
   const handleSubmit = async (e) => {
     e.preventDefault()
     setSubmitting(true)
 
-    const payload = {
-      ...form,
-      proof_of_income: form.proof_of_income || [],
-    }
+    const formData = new FormData()
+
+    Object.entries(form).forEach(([key, value]) => {
+      if (key === 'proof_of_income') {
+        ;(value || []).forEach((item) => {
+          formData.append('proof_of_income[]', item)
+        })
+      } else if (value !== null && value !== undefined && value !== '') {
+        formData.append(key, value)
+      }
+    })
+
+    files.forEach((file) => {
+      formData.append('proof_documents[]', file)
+    })
 
     try {
-      await axios.post(`${API_BASE}/pre-approvals`, payload, {
+      await axios.post(`${API_BASE}/pre-approvals`, formData, {
         headers: {
-          'Content-Type': 'application/json',
           'Accept': 'application/json',
         },
       })
@@ -293,6 +308,26 @@ export default function PreApproved() {
                   </label>
                 ))}
               </div>
+            </div>
+
+            <div className="mb-5">
+              <label className="block text-sm font-medium mb-1">
+                Upload Proof of Income Documents (PDF, JPG, PNG, WebP — max 5MB each)
+              </label>
+              <input
+                type="file"
+                multiple
+                accept=".pdf,.jpg,.jpeg,.png,.webp"
+                onChange={handleFileChange}
+                className="w-full border rounded-xl px-4 py-2.5 text-sm file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+              />
+              {files.length > 0 && (
+                <ul className="mt-2 text-xs text-slate-600 space-y-1">
+                  {files.map((file, idx) => (
+                    <li key={idx}>• {file.name} ({(file.size / 1024).toFixed(1)} KB)</li>
+                  ))}
+                </ul>
+              )}
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
